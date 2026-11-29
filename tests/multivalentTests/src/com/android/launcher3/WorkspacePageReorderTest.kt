@@ -19,7 +19,6 @@ import android.util.SparseIntArray
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
 import com.android.launcher3.util.IntArray
-import com.android.launcher3.util.IntSet
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,36 +59,6 @@ class WorkspacePageReorderTest {
     fun getPageGroupStarts_twoPanel_returnsPairStarts() {
         val starts = Workspace.getPageGroupStarts(IntArray.wrap(0, 1, 2, 3, 4, 5), 2)
         assertThat(starts.toArray().asList()).containsExactly(0, 2, 4).inOrder()
-    }
-
-    @Test
-    fun getPersistedWorkspaceScreenIds_parsesCommaSeparatedOrder() {
-        val ids = Workspace.getPersistedWorkspaceScreenIds("0,1,2")
-        assertThat(ids.getArray().toArray().asList()).containsExactly(0, 1, 2).inOrder()
-    }
-
-    @Test
-    fun getPersistedWorkspaceScreenIds_ignoresInvalidEntries() {
-        val ids = Workspace.getPersistedWorkspaceScreenIds("2, ,x,0")
-        assertThat(ids.getArray().toArray().asList()).containsExactly(0, 2).inOrder()
-    }
-
-    @Test
-    fun shouldPreserveEmptyScreenWhenStripping_skipsPersistedNonExtraScreens() {
-        val persisted = IntSet.wrap(0, 1, 2)
-        assertThat(
-            Workspace.shouldPreserveEmptyScreenWhenStripping(2, persisted, false),
-        ).isTrue()
-        assertThat(
-            Workspace.shouldPreserveEmptyScreenWhenStripping(
-                Workspace.EXTRA_EMPTY_SCREEN_ID,
-                persisted,
-                true,
-            ),
-        ).isFalse()
-        assertThat(
-            Workspace.shouldPreserveEmptyScreenWhenStripping(3, persisted, false),
-        ).isFalse()
     }
 
     private fun assertSwap(map: SparseIntArray, from: Int, to: Int) {

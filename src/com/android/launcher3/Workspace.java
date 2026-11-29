@@ -1119,7 +1119,6 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             return;
         }
 
-        IntSet persistedScreenIds = getPersistedWorkspaceScreenIds();
         int currentPage = getNextPage();
         IntArray removeScreens = new IntArray();
         int total = mWorkspaceScreens.size();
@@ -1127,10 +1126,6 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             int id = mWorkspaceScreens.keyAt(i);
             CellLayout cl = mWorkspaceScreens.valueAt(i);
             // FIRST_SCREEN_ID can never be removed.
-            if (shouldPreserveEmptyScreenWhenStripping(
-                    id, persistedScreenIds, isExtraEmptyScreen(id))) {
-                continue;
-            }
             if ((!PreferenceCacheExtensionsKt.firstCached(PreferenceManager2.INSTANCE.get(getContext()).getEnableSmartspace(), PreferenceManager2.INSTANCE.get(getContext())) || id > FIRST_SCREEN_ID)
                     && cl.getShortcutsAndWidgets().getChildCount() == 0) {
                 removeScreens.add(id);
@@ -3568,36 +3563,6 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             }
         }
         return persistableOrder;
-    }
-
-    private IntSet getPersistedWorkspaceScreenIds() {
-        return getPersistedWorkspaceScreenIds(
-                LauncherPrefs.get(getContext()).get(LauncherPrefs.WORKSPACE_SCREEN_ORDER));
-    }
-
-    @VisibleForTesting
-    static IntSet getPersistedWorkspaceScreenIds(String persistedOrder) {
-        IntSet ids = new IntSet();
-        if (persistedOrder == null || persistedOrder.isBlank()) {
-            return ids;
-        }
-        for (String part : persistedOrder.split(",")) {
-            try {
-                int id = Integer.parseInt(part.trim());
-                if (id >= 0) {
-                    ids.add(id);
-                }
-            } catch (NumberFormatException ignored) {
-                // Skip invalid entries.
-            }
-        }
-        return ids;
-    }
-
-    @VisibleForTesting
-    static boolean shouldPreserveEmptyScreenWhenStripping(
-            int screenId, IntSet persistedScreenIds, boolean isExtraEmptyScreen) {
-        return persistedScreenIds.contains(screenId) && !isExtraEmptyScreen;
     }
 
     private void persistCurrentScreenOrderSync() {
